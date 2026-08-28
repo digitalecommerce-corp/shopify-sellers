@@ -1,0 +1,13 @@
+{% comment %}
+  App embed invisível. Não renderiza nenhuma marcação para o cliente — existe
+  somente para carregar o script que captura e persiste o ?ref= da vendedora.
+{% endcomment %}
+
+{% schema %}
+{
+  "name": "Flora Ref Tracker",
+  "target": "head",
+  "javascript": "flora-ref-tracker.js",
+  "settings": []
+}
+{% endschema %}

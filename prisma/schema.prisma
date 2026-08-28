@@ -1,0 +1,145 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Vendedora {
+  id                 String   @id @default(cuid())
+  nome               String
+  codigo             String   @unique
+  comissaoPercentual Decimal  @db.Decimal(5, 2)
+  ativa              Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  pedidos     Pedido[]
+  atribuicoes Atribuicao[]
+
+  @@index([ativa])
+}
+
+model Pedido {
+  id                String  @id @default(cuid())
+  shopifyOrderId    String  @unique
+  numeroPedido      String?
+  // Base de cálculo da comissão: subtotal_price do pedido (produtos após
+  // desconto, sem frete e sem imposto) — nunca o total geral do pedido.
+  valorBaseComissao Decimal @db.Decimal(12, 2)
+  moeda             String  @default("BRL")
+
+  // Código de __flora_ref exatamente como veio no pedido, preservado mesmo
+  // que o código da vendedora seja alterado depois. null = nunca houve
+  // ?ref= (venda do site). Quando o código veio mas era inválido/de
+  // vendedora inativa, o código tentado é preservado aqui mesmo assim
+  // (só para auditoria) — a venda ainda é tratada como Site.
+  codigoRef String?
+
+  vendedoraId String?
+  vendedora   Vendedora? @relation(fields: [vendedoraId], references: [id])
+
+  // Snapshot: preserva a comissão vigente no momento da venda
+  comissaoPercentualSnapshot Decimal? @db.Decimal(5, 2)
+  valorComissao              Decimal? @db.Decimal(12, 2)
+
+  statusPagamento String?
+  pagoEm          DateTime?
+
+  // created_at do pedido na Shopify (distinto de createdAt abaixo, que é
+  // quando este registro foi processado por nós).
+  criadoEmShopify DateTime
+
+  // Estado financeiro atual do pedido face a cancelamentos/reembolsos.
+  // "valido" | "reembolso_parcial" | "reembolso_total" | "cancelado".
+  // É só um rótulo de exibição/consulta — a fonte de verdade são os campos
+  // numéricos abaixo. Nunca sobrescreve valorBaseComissao/
+  // comissaoPercentualSnapshot/valorComissao, que continuam sendo o
+  // histórico original da venda.
+  statusFinanceiro String @default("valido")
+
+  // Soma cumulativa dos reembolsos de produto já aplicados (refund_line_items,
+  // nunca frete). Sempre 0 <= valorBaseReembolsada <= valorBaseComissao.
+  valorBaseReembolsada Decimal @default(0) @db.Decimal(12, 2)
+
+  // Proporcional a valorBaseReembolsada, usando comissaoPercentualSnapshot
+  // (nunca a comissão atual da vendedora). Sempre
+  // 0 <= valorComissaoReembolsada <= valorComissao.
+  valorComissaoReembolsada Decimal @default(0) @db.Decimal(12, 2)
+
+  canceladoEm DateTime?
+
+  reembolsos ReembolsoProcessado[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([vendedoraId])
+  @@index([pagoEm])
+  @@index([statusFinanceiro])
+}
+
+// Um registro por Refund da Shopify já aplicado a um Pedido. shopifyRefundId
+// é único, então reenvio do mesmo webhook não duplica o desconto (garantia
+// de idempotência no nível do banco, não só um `if` no código).
+model ReembolsoProcessado {
+  id                String   @id @default(cuid())
+  pedidoId          String
+  pedido            Pedido   @relation(fields: [pedidoId], references: [id])
+  shopifyRefundId   String   @unique
+  valorBaseAplicado Decimal  @db.Decimal(12, 2)
+  processadoEm      DateTime @default(now())
+
+  @@index([pedidoId])
+}
+
+model Atribuicao {
+  id          String    @id @default(cuid())
+  vendedoraId String
+  vendedora   Vendedora @relation(fields: [vendedoraId], references: [id])
+
+  codigoRef String
+  token     String?   @unique
+  expiraEm  DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([codigoRef])
+  @@index([vendedoraId])
+}
+
+model Configuracao {
+  id                    String   @id @default(cuid())
+  shop                  String   @unique
+  validadeIndicacaoDias Int      @default(30)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
