@@ -1,12 +1,14 @@
-# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+# Configuração do app Shopify — UMA instância por cliente (app, banco e servidor próprios).
+# Preencha rodando `shopify app config link` com o app do cliente criado no Dev Dashboard.
+# Nunca reutilize o client_id de outro cliente aqui.
+# Docs: https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "21ec10a5e17ab28406fa16bad6d31f49"
-application_url = "https://api-shopify-sellers.onrender.com"
+client_id = ""
+application_url = "https://example.com"
 embedded = true
-name = "flora-vendedoras"
+name = "shopify-sellers"
 
 [access_scopes]
-# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
 scopes = "write_app_proxy,read_orders"
 
 [webhooks]
@@ -32,13 +34,17 @@ api_version = "2026-07"
   uri = "/webhooks/refunds/create"
   topics = [ "refunds/create" ]
 
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/compliance"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
 [app_proxy]
-url = "/apps/flora-ref"
+url = "/apps/seller-ref"
 prefix = "apps"
-subpath = "flora-ref"
+subpath = "seller-ref"
 
 [auth]
-redirect_urls = [ "https://api-shopify-sellers.onrender.com/auth/callback" ]
+redirect_urls = [ "https://example.com/auth/callback" ]
 
 [build]
 automatically_update_urls_on_dev = true

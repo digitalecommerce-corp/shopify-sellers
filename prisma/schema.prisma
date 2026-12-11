@@ -58,7 +58,7 @@ model Pedido {
   valorBaseComissao Decimal @db.Decimal(12, 2)
   moeda             String  @default("BRL")
 
-  // Código de __flora_ref exatamente como veio no pedido, preservado mesmo
+  // Código de __seller_ref exatamente como veio no pedido, preservado mesmo
   // que o código da vendedora seja alterado depois. null = nunca houve
   // ?ref= (venda do site). Quando o código veio mas era inválido/de
   // vendedora inativa, o código tentado é preservado aqui mesmo assim

@@ -2,7 +2,7 @@ import type { LoaderFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
 import { buscarVendedoraPorCodigo } from "../models/vendedora.server";
 
-// Rota exposta via Shopify App Proxy (/apps/flora-ref/validar no storefront).
+// Rota exposta via Shopify App Proxy (/apps/seller-ref/validar no storefront).
 // authenticate.public.appProxy verifica a assinatura da Shopify antes de
 // deixar a requisição prosseguir, então não há acesso direto/público ao
 // backend nem ao Prisma a partir do navegador.
@@ -14,7 +14,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     await authenticate.public.appProxy(request);
   } catch (error) {
     console.error(
-      "[Flora Ref][proxy] falha ao validar assinatura do App Proxy:",
+      "[Seller Ref][proxy] falha ao validar assinatura do App Proxy:",
       error,
     );
     throw error;

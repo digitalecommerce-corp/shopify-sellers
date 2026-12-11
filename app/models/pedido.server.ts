@@ -3,7 +3,7 @@ import db from "../db.server";
 import { buscarVendedoraPorCodigo } from "./vendedora.server";
 import type { PeriodoFiltro } from "./periodo";
 
-const NOME_ATRIBUTO_REF = "__flora_ref";
+const NOME_ATRIBUTO_REF = "__seller_ref";
 const TAMANHO_PAGINA = 20;
 
 // Brasil não usa horário de verão desde 2019, então America/Sao_Paulo é um
@@ -213,7 +213,7 @@ export type ResultadoProcessamentoPedido =
     };
 
 // Todo orders/create válido é registrado — atribuído a uma vendedora ATIVA
-// quando __flora_ref corresponde a uma, ou como venda do Site (sem
+// quando __seller_ref corresponde a uma, ou como venda do Site (sem
 // vendedora, sem comissão) em qualquer outro caso: sem ref nenhuma, código
 // inexistente, ou vendedora inativa. Quando o código existiu mas era
 // inválido/inativo, ele é preservado em codigoRef só para auditoria — a

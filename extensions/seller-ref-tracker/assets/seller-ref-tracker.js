@@ -2,28 +2,28 @@
   "use strict";
 
   // Defina como false (ou remova este arquivo) para desativar os logs de
-  // depuração temporários "[Flora Ref]" antes de publicar em produção.
-  var FLORA_REF_DEBUG = false;
+  // depuração temporários "[Seller Ref]" antes de publicar em produção.
+  var SELLER_REF_DEBUG = false;
 
   // Atribuição de JORNADA, não de prazo: vive em sessionStorage (por aba),
   // não em cookie com validade de dias. Nasce no primeiro ?ref= válido,
   // sobrevive a navegação/F5 dentro da mesma aba, e não é herdada por uma
   // aba/jornada nova. Ver relatório da tarefa para detalhes.
-  var STORAGE_KEY = "flora_ref";
-  var VALIDATE_ENDPOINT = "/apps/flora-ref/validar";
+  var STORAGE_KEY = "seller_ref";
+  var VALIDATE_ENDPOINT = "/apps/seller-ref/validar";
 
   // Atributo PRIVADO do carrinho (prefixo "__" = convenção oficial da
   // Shopify): não aparece em cart.attributes via Liquid nem via Ajax API,
   // mas continua persistindo no carrinho e chega ao pedido depois do
   // checkout. Guarda somente o código da vendedora, nada mais.
-  var CART_ATTRIBUTE_KEY = "__flora_ref";
+  var CART_ATTRIBUTE_KEY = "__seller_ref";
   var CART_UPDATE_ENDPOINT = "/cart/update.js";
 
   function log() {
-    if (!FLORA_REF_DEBUG || typeof console === "undefined") {
+    if (!SELLER_REF_DEBUG || typeof console === "undefined") {
       return;
     }
-    var args = ["[Flora Ref]"].concat(Array.prototype.slice.call(arguments));
+    var args = ["[Seller Ref]"].concat(Array.prototype.slice.call(arguments));
     console.log.apply(console, args);
   }
 
@@ -124,7 +124,7 @@
     // DIAGNÓSTICO TEMPORÁRIO: registra status HTTP e corpo bruto da resposta
     // do App Proxy antes de decidir o resultado, para distinguir falha de
     // rede/proxy de resposta não-JSON (ex.: página de senha da loja) de uma
-    // resposta JSON legítima do backend. Remover junto com FLORA_REF_DEBUG.
+    // resposta JSON legítima do backend. Remover junto com SELLER_REF_DEBUG.
     return fetch(url, { credentials: "same-origin" })
       .then(function (response) {
         log(

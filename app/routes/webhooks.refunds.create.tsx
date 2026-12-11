@@ -17,17 +17,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   switch (resultado.status) {
     case "ignorado_pedido_nao_encontrado":
       console.log(
-        "[Flora Ref][reembolso] pedido sem venda atribuída — ignorado.",
+        "[Seller Ref][reembolso] pedido sem venda atribuída — ignorado.",
       );
       break;
     case "ja_processado":
       console.log(
-        `[Flora Ref][reembolso] refund ${resultado.shopifyRefundId} já processado anteriormente — ignorado (idempotência).`,
+        `[Seller Ref][reembolso] refund ${resultado.shopifyRefundId} já processado anteriormente — ignorado (idempotência).`,
       );
       break;
     case "processado":
       console.log(
-        `[Flora Ref][reembolso] pedido ${resultado.shopifyOrderId} — reembolso de produtos aplicado: R$ ${resultado.valorBaseAplicado} (frete não incluído).`,
+        `[Seller Ref][reembolso] pedido ${resultado.shopifyOrderId} — reembolso de produtos aplicado: R$ ${resultado.valorBaseAplicado} (frete não incluído).`,
       );
       break;
   }

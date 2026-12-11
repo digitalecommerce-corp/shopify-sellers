@@ -17,17 +17,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   switch (resultado.status) {
     case "ignorado_pedido_nao_encontrado":
       console.log(
-        "[Flora Ref][cancelamento] pedido sem venda atribuída — ignorado.",
+        "[Seller Ref][cancelamento] pedido sem venda atribuída — ignorado.",
       );
       break;
     case "ja_cancelado":
       console.log(
-        `[Flora Ref][cancelamento] pedido ${resultado.shopifyOrderId} já estava cancelado — ignorado (idempotência).`,
+        `[Seller Ref][cancelamento] pedido ${resultado.shopifyOrderId} já estava cancelado — ignorado (idempotência).`,
       );
       break;
     case "cancelado":
       console.log(
-        `[Flora Ref][cancelamento] pedido ${resultado.shopifyOrderId} cancelado — venda/comissão zeradas.`,
+        `[Seller Ref][cancelamento] pedido ${resultado.shopifyOrderId} cancelado — venda/comissão zeradas.`,
       );
       break;
   }
