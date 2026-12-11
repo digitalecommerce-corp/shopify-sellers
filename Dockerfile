@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:22-alpine
 RUN apk add --no-cache openssl
 
 EXPOSE 3000
@@ -13,6 +13,9 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY . .
 
-RUN npm run build
+# Gera o Prisma Client no build (não a cada inicialização) para encurtar o
+# cold start do plano gratuito do Render.
+RUN npx prisma generate && npm run build
 
-CMD ["npm", "run", "docker-start"]
+# Migrações usam DIRECT_URL (conexão direta do Neon, sem pooler).
+CMD ["sh", "-c", "npx prisma migrate deploy && npm run start"]

@@ -189,6 +189,14 @@
         var codigoConfirmado = resultado.codigo || codigo;
         gravarAtribuicao(codigoConfirmado);
         log("atribuição capturada:", codigoConfirmado);
+      } else if (resultado && resultado.motivo) {
+        // Falha TÉCNICA (servidor gratuito hibernando, timeout do App Proxy,
+        // resposta não-JSON): não sabemos se o código é inválido, então ele
+        // é guardado provisoriamente. O backend revalida o código no
+        // orders/create e trata código inexistente/inativo como venda do
+        // Site, então isso nunca gera comissão indevida.
+        gravarAtribuicao(codigo);
+        log("validação indisponível — atribuição provisória:", codigo, "(motivo: " + resultado.motivo + ")");
       } else {
         log(
           "código inválido ou vendedora inativa — atribuição existente preservada:",
