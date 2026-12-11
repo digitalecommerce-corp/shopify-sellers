@@ -1,0 +1,36 @@
+# Render Blueprint — instância EXCLUSIVA da Plena de Si (servidor + banco próprios).
+# Não compartilha nada com a Flora & Cia nem com outros clientes.
+# Segredos (sync: false) são digitados no painel do Render, nunca no Git.
+
+databases:
+  - name: plena-sellers-db
+    databaseName: plena_sellers
+    user: plena_sellers
+    plan: basic-256mb
+    region: virginia
+
+services:
+  - type: web
+    name: plena-sellers
+    runtime: docker
+    region: virginia
+    plan: starter
+    branch: main
+    autoDeploy: false
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: plena-sellers-db
+          property: connectionString
+      - key: DIRECT_URL
+        fromDatabase:
+          name: plena-sellers-db
+          property: connectionString
+      - key: SHOPIFY_API_KEY
+        value: 9699f6ada03a76dad21699abf9339d4a
+      - key: SCOPES
+        value: read_orders,write_app_proxy
+      - key: SHOPIFY_API_SECRET
+        sync: false
+      - key: SHOPIFY_APP_URL
+        sync: false

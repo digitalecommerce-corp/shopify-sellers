@@ -1,15 +1,19 @@
 # Configuração do app Shopify — UMA instância por cliente (app, banco e servidor próprios).
-# Preencha rodando `shopify app config link` com o app do cliente criado no Dev Dashboard.
+# Cliente: Plena de Si — app da organização da própria loja.
 # Nunca reutilize o client_id de outro cliente aqui.
 # Docs: https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = ""
+client_id = "9699f6ada03a76dad21699abf9339d4a"
+name = "Plenadesi-vendedoras"
 application_url = "https://example.com"
 embedded = true
-name = "shopify-sellers"
+
+[build]
+automatically_update_urls_on_dev = true
+include_config_on_deploy = true
 
 [access_scopes]
-scopes = "write_app_proxy,read_orders"
+scopes = "read_orders,write_app_proxy"
 
 [webhooks]
 api_version = "2026-07"
@@ -45,6 +49,3 @@ subpath = "seller-ref"
 
 [auth]
 redirect_urls = [ "https://example.com/auth/callback" ]
-
-[build]
-automatically_update_urls_on_dev = true
